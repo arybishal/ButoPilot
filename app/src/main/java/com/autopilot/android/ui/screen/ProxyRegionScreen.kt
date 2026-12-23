@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -196,10 +197,47 @@ fun ProxyRegionScreen(
         },
         containerColor = Color.White
     ) { innerPadding ->
-        LazyColumn(
+        var selectedVpnTab by remember { mutableIntStateOf(0) }
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+        ) {
+            TabRow(
+                selectedTabIndex = selectedVpnTab,
+                containerColor = Color.White,
+                contentColor = Color.Black,
+                indicator = { tabPositions ->
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(tabPositions[selectedVpnTab]),
+                        color = Color(0xFFFFC400),
+                        height = 3.dp
+                    )
+                }
+            ) {
+                listOf("Free Proxy", "Residential", "My VPN").forEachIndexed { index, title ->
+                    Tab(
+                        selected = selectedVpnTab == index,
+                        onClick = { selectedVpnTab = index },
+                        text = {
+                            Text(
+                                text = title,
+                                fontSize = 13.sp,
+                                fontWeight = if (selectedVpnTab == index) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    )
+                }
+            }
+            when (selectedVpnTab) {
+                1 -> ResidentialProxyTab(
+                    healthChecker = healthChecker,
+                    modifier = Modifier.weight(1f)
+                )
+                2 -> MyVpnTab(modifier = Modifier.weight(1f))
+                else -> LazyColumn(
+            modifier = Modifier
+                .weight(1f)
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -480,6 +518,8 @@ fun ProxyRegionScreen(
                 }
             }
 
+                }
+            }
         }
     }
 }
