@@ -889,6 +889,27 @@ class AutomationCoordinator(
     /**
      * Manually triggers immediate rotation to the next healthy proxy.
      */
+    /** Adds a new tab to the running automation and loads the profile URL in it. */
+    fun addTab() {
+        val profile = activeProfile ?: return
+        val newIndex = _engineState.value.totalTabs
+        if (newIndex >= AutomationProfile.MAX_TABS) return
+        val urls = if (profile.urls.isNotEmpty()) profile.urls else listOf("https://example.com")
+        scope.launch {
+            val created = withContext(Dispatchers.Main) {
+                webViewManager.createOrGetTab(newIndex, profile)
+            } ?: return@launch
+            _engineState.value = _engineState.value.copy(
+                totalTabs = newIndex + 1,
+                statusMessage = "Tab ${newIndex + 1} added"
+            )
+            withContext(Dispatchers.Main) {
+                webViewManager.loadUrl(newIndex, urls[newIndex % urls.size], randomWebViewUserAgent(profile))
+                webViewManager.selectTab(newIndex)
+            }
+        }
+    }
+
     fun rotateProxyNow() {
         scope.launch {
             _engineState.value = _engineState.value.copy(
@@ -1153,13 +1174,17 @@ class AutomationCoordinator(
                 }
                 ExecutionMode.TAB_SWITCHING -> {
                     executeTabSwitching(profile, currentTab)
-                    currentTab = (currentTab + 1) % totalTabs
+                    currentTab = (currentTab + 1) % _engineState.value.totalTabs.coerceAtLeast(1)
                 }
                 ExecutionMode.CUSTOM_JAVASCRIPT -> {
                     executeSandboxedJavaScript(profile, currentTab)
                 }
             }
 
+            if (profile.executionMode != ExecutionMode.TAB_SWITCHING) {
+                val dynamicTotal = _engineState.value.totalTabs.coerceAtLeast(1)
+                currentTab = (currentTab + 1) % dynamicTotal
+            }
             totalActionsExecuted++
             totalTasksExecuted++
             _engineState.value = _engineState.value.copy(

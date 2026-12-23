@@ -257,8 +257,8 @@ fun AutomationMonitorScreen(
                 }
             }
 
-            // Tab bar (1 to 25 tabs)
-            if (engineState.totalTabs > 1) {
+            // Tab bar with add-tab button
+            if (engineState.status == ProfileStatus.RUNNING || engineState.totalTabs > 1) {
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -270,6 +270,13 @@ fun AutomationMonitorScreen(
                             selected = activeTab == index,
                             onClick = { coordinator.webViewManager.selectTab(index) },
                             label = { Text("Tab ${index + 1}") }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { coordinator.addTab() },
+                            label = { Text("+") }
                         )
                     }
                 }
