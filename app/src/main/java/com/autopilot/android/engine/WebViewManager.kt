@@ -78,6 +78,14 @@ class WebViewManager(
                     javaScriptCanOpenWindowsAutomatically = true
                     mediaPlaybackRequiresUserGesture = false
                     cacheMode = WebSettings.LOAD_DEFAULT
+                    // Modern browser behaviour, matching current Chrome/WebView defaults
+                    safeBrowsingEnabled = true
+                    setSupportMultipleWindows(false)
+                    setSupportZoom(true)
+                    textZoom = 100
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        forceDark = WebSettings.FORCE_DARK_OFF
+                    }
 
                     if (!profile.userAgent.isNullOrBlank()) {
                         userAgentString = profile.userAgent
@@ -104,6 +112,19 @@ class WebViewManager(
                     clearFormData()
                     clearHistory()
                 }
+
+                // Deep Clean: wipe cookies, cache, history and web storage before the run.
+                if (com.autopilot.android.feature.proxy.AutomationProxyPreferences
+                        .getDeepClean(context, profile.id)
+                ) {
+                    cookieManager.removeAllCookies(null)
+                    cookieManager.flush()
+                    clearCache(true)
+                    clearFormData()
+                    clearHistory()
+                    WebStorage.getInstance().deleteAllData()
+                }
+
 
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -235,6 +256,18 @@ class WebViewManager(
                         handler?.proceed()
                         val warnMsg = "SSL Notice: proceeded through certificate warning (code ${error?.primaryError})"
                         updateTabState(tabIndex) { it.copy(lastError = warnMsg) }
+                    }
+
+                    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                        // Renderer crashed/was killed (common with many tabs): drop the dead
+                        // WebView so the tab can be recreated instead of staying blank forever.
+                        webViewMap.remove(tabIndex)
+                        if (_activeTabIndex.value == tabIndex) _activeWebView.value = null
+                        try { view?.destroy() } catch (_: Throwable) {}
+                        val msg = "Browser renderer restarted (tab ${tabIndex + 1})"
+                        updateTabState(tabIndex) { it.copy(isNavigating = false, lastError = msg) }
+                        onErrorEncountered(tabIndex, -1, msg, view?.url ?: "")
+                        return true
                     }
 
                     override fun onReceivedHttpAuthRequest(

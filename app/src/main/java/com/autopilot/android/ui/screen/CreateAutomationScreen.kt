@@ -70,6 +70,9 @@ fun CreateAutomationScreen(
     var customScript by remember { mutableStateOf("") }
     var enableFreeProxy by remember { mutableStateOf(false) }
     var freeProxyMode by remember { mutableStateOf(com.autopilot.android.feature.proxy.FreeProxySelectionMode.RANDOM) }
+    var freeProxyCountry by remember { mutableStateOf("US") }
+    var rotateOnBlock by remember { mutableStateOf(false) }
+    var deepClean by remember { mutableStateOf(false) }
 
     var showRefreshDropdown by remember { mutableStateOf(false) }
     var showScrollDropdown by remember { mutableStateOf(false) }
@@ -93,6 +96,9 @@ fun CreateAutomationScreen(
                 customScript = existing.customScript ?: ""
                 enableFreeProxy = existing.enableFreeProxy
                 freeProxyMode = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getMode(context, existing.id)
+                freeProxyCountry = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getCountry(context, existing.id)
+                rotateOnBlock = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getRotateOnBlock(context, existing.id)
+                deepClean = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getDeepClean(context, existing.id)
             }
         }
     }
@@ -870,7 +876,7 @@ if (btn) { btn.click(); console.log('Clicked: ' + btn.innerText); }"""
                                 color = Color(0xFF0F172A)
                             )
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 com.autopilot.android.feature.proxy.FreeProxySelectionMode.entries.forEach { modeOption ->
@@ -885,6 +891,27 @@ if (btn) { btn.click(); console.log('Clicked: ' + btn.innerText); }"""
                                 text = freeProxyMode.description,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFF64748B)
+                            )
+                            if (freeProxyMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY) {
+                                ProxyCountryPicker(
+                                    selectedCountryCode = freeProxyCountry,
+                                    onCountrySelected = { freeProxyCountry = it },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            ToggleRow(
+                                title = "Rotate IP on Block",
+                                subtitle = "If the site answers 403/429/503, rotate to the next healthy proxy and reload.",
+                                icon = Icons.Default.Refresh,
+                                checked = rotateOnBlock,
+                                onCheckedChange = { rotateOnBlock = it }
+                            )
+                            ToggleRow(
+                                title = "Root Deep Clean",
+                                subtitle = "Clears cookies, cache, history and web storage before the run starts.",
+                                icon = Icons.Default.DeleteSweep,
+                                checked = deepClean,
+                                onCheckedChange = { deepClean = it }
                             )
                         }
                     }
@@ -918,6 +945,9 @@ if (btn) { btn.click(); console.log('Clicked: ' + btn.innerText); }"""
                                     updatedAt = System.currentTimeMillis()
                                 )
                                 com.autopilot.android.feature.proxy.AutomationProxyPreferences.setMode(context, newProfile.id, freeProxyMode)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setCountry(context, newProfile.id, freeProxyCountry)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setRotateOnBlock(context, newProfile.id, rotateOnBlock)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setDeepClean(context, newProfile.id, deepClean)
                                 profileRepository.saveProfile(newProfile)
                                 coordinator.start(newProfile)
                                 onNavigateToMonitor()
@@ -992,6 +1022,9 @@ if (btn) { btn.click(); console.log('Clicked: ' + btn.innerText); }"""
                                     updatedAt = System.currentTimeMillis()
                                 )
                                 com.autopilot.android.feature.proxy.AutomationProxyPreferences.setMode(context, updatedProfile.id, freeProxyMode)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setCountry(context, updatedProfile.id, freeProxyCountry)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setRotateOnBlock(context, updatedProfile.id, rotateOnBlock)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setDeepClean(context, updatedProfile.id, deepClean)
                                 profileRepository.saveProfile(updatedProfile)
                                 onNavigateBack()
                             }
@@ -1040,6 +1073,9 @@ if (btn) { btn.click(); console.log('Clicked: ' + btn.innerText); }"""
                                     updatedAt = System.currentTimeMillis()
                                 )
                                 com.autopilot.android.feature.proxy.AutomationProxyPreferences.setMode(context, updatedProfile.id, freeProxyMode)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setCountry(context, updatedProfile.id, freeProxyCountry)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setRotateOnBlock(context, updatedProfile.id, rotateOnBlock)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setDeepClean(context, updatedProfile.id, deepClean)
                                 profileRepository.saveProfile(updatedProfile)
                                 coordinator.start(updatedProfile)
                                 onNavigateToMonitor()

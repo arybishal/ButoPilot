@@ -40,6 +40,9 @@ fun ProfileEditorScreen(
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
     var freeProxyMode by remember { mutableStateOf(com.autopilot.android.feature.proxy.FreeProxySelectionMode.RANDOM) }
+    var freeProxyCountry by remember { mutableStateOf("US") }
+    var rotateOnBlock by remember { mutableStateOf(false) }
+    var deepClean by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var urlsText by remember { mutableStateOf("") }
@@ -82,6 +85,9 @@ fun ProfileEditorScreen(
                 deviceCategory = existing.deviceCategory
                 enableFreeProxy = existing.enableFreeProxy
                 freeProxyMode = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getMode(context, existing.id)
+                freeProxyCountry = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getCountry(context, existing.id)
+                rotateOnBlock = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getRotateOnBlock(context, existing.id)
+                deepClean = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getDeepClean(context, existing.id)
                 customScript = existing.customScript ?: ""
                 allowedDomainsText = existing.allowedDomains.joinToString(", ")
                 clearCookies = existing.clearCookiesOnStart
@@ -136,6 +142,9 @@ fun ProfileEditorScreen(
                             )
                             scope.launch {
                                 com.autopilot.android.feature.proxy.AutomationProxyPreferences.setMode(context, profile.id, freeProxyMode)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setCountry(context, profile.id, freeProxyCountry)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setRotateOnBlock(context, profile.id, rotateOnBlock)
+                                com.autopilot.android.feature.proxy.AutomationProxyPreferences.setDeepClean(context, profile.id, deepClean)
                                 profileRepository.saveProfile(profile)
                                 onNavigateBack()
                             }
@@ -542,7 +551,7 @@ fun ProfileEditorScreen(
                 ) {
                     Text("Proxy Selection Mode", fontWeight = FontWeight.SemiBold)
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         com.autopilot.android.feature.proxy.FreeProxySelectionMode.entries.forEach { modeOption ->
@@ -558,6 +567,35 @@ fun ProfileEditorScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.outline
                     )
+                    if (freeProxyMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY) {
+                        ProxyCountryPicker(
+                            selectedCountryCode = freeProxyCountry,
+                            onCountrySelected = { freeProxyCountry = it },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Rotate IP on Block", fontWeight = FontWeight.SemiBold)
+                            Text("On 403/429/503, rotate to the next healthy proxy and reload", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                        }
+                        Switch(checked = rotateOnBlock, onCheckedChange = { rotateOnBlock = it })
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Root Deep Clean", fontWeight = FontWeight.SemiBold)
+                            Text("Clears cookies, cache, history and web storage before the run starts.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                        }
+                        Switch(checked = deepClean, onCheckedChange = { deepClean = it })
+                    }
                 }
             }
 

@@ -214,22 +214,33 @@ fun AutomationMonitorScreen(
                             }
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                TextButton(
+                                    onClick = { coordinator.rotateProxyNow() },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Rotate Proxy", style = MaterialTheme.typography.labelSmall)
+                                }
+                                TextButton(
+                                    onClick = { coordinator.rotateSpoofDeviceNow() },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Icon(Icons.Default.PhoneAndroid, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Rotate Device", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                             TextButton(
-                                onClick = { coordinator.rotateProxyNow() },
+                                onClick = { activeWebView?.reload() },
+                                enabled = activeWebView != null,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Rotate Proxy", style = MaterialTheme.typography.labelSmall)
-                            }
-                            TextButton(
-                                onClick = { coordinator.rotateSpoofDeviceNow() },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Icon(Icons.Default.PhoneAndroid, contentDescription = null, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Rotate Device", style = MaterialTheme.typography.labelSmall)
+                                Text("Refresh Browser", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }

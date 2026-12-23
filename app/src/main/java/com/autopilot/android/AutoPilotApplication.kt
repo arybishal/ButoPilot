@@ -211,7 +211,6 @@ class AutoPilotApplication : Application() {
             } catch (e: Exception) {
                 // Ignore during init
             }
-            trafficController.resumeActiveRuns()
         }
     }
 

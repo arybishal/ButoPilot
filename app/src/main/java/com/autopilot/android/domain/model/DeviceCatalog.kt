@@ -62,7 +62,7 @@ object DeviceCatalog {
         category = category,
         userAgent = when (browser) {
             "Chrome" -> "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
             "Firefox" -> "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:125.0) Gecko/20100101 Firefox/125.0"
             else -> "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 " +
                 "(KHTML, like Gecko) Version/17.4 Safari/605.1.15"
@@ -80,10 +80,10 @@ object DeviceCatalog {
         category = DeviceCategory.WINDOWS,
         userAgent = when (browser) {
             "Edge" -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 Edg/124.0.0.0"
+                "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
             "Firefox" -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0"
             else -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
         },
         platformHint = "Windows",
         isMobile = false,
@@ -99,7 +99,7 @@ object DeviceCatalog {
         userAgent = if (browser == "Firefox") {
             "Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0"
         } else {
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
         },
         platformHint = "Linux",
         isMobile = false,
@@ -121,69 +121,69 @@ object DeviceCatalog {
     )
 
     private val ANDROID_DEVICES = listOf(
-        android("Pixel 10 Pro", "Pixel 10 Pro", "Google", "15", "BP2A.250605.015", "138.0.7204.168"),
-        android("Pixel 10", "Pixel 10", "Google", "15", "BP2A.250605.015", "138.0.7204.168"),
-        android("Pixel 9 Pro Fold", "Pixel 9 Pro Fold", "Google", "14", "AD1A.240805.005", "127.0.6533.103"),
-        android("Pixel 9 Pro", "Pixel 9 Pro", "Google", "14", "AD1A.240805.005", "127.0.6533.103"),
-        android("Pixel 9", "Pixel 9", "Google", "14", "AD1A.240805.005", "127.0.6533.103"),
-        android("Pixel 8 Pro", "Pixel 8 Pro", "Google", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Pixel 8", "Pixel 8", "Google", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Pixel 8a", "Pixel 8a", "Google", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Pixel 7 Pro", "Pixel 7 Pro", "Google", "14", "TQ3A.240205.002", "122.0.6261.119"),
-        android("Pixel 7", "Pixel 7", "Google", "13", "TQ2A.230505.002", "121.0.6167.143"),
-        android("Pixel 7a", "Pixel 7a", "Google", "13", "TQ2A.230505.002", "121.0.6167.143"),
-        android("Pixel 6 Pro", "Pixel 6 Pro", "Google", "14", "UP1A.231005.007", "120.0.6099.144"),
-        android("Pixel 6a", "Pixel 6a", "Google", "13", "TQ2A.230505.002", "120.0.6099.144"),
-        android("Pixel Tablet", "Pixel Tablet", "Google", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Galaxy S24 Ultra", "SM-S928B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy S24+", "SM-S926B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy S24", "SM-S921B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy S23 Ultra", "SM-S918B", "samsung", "14", "TP1A.220624.014", "123.0.6312.118"),
-        android("Galaxy S23+", "SM-S916B", "samsung", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("Galaxy S23", "SM-S911B", "samsung", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("Galaxy S22 Ultra", "SM-S908B", "samsung", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Galaxy S22", "SM-S901B", "samsung", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Galaxy S21 FE", "SM-G990B", "samsung", "12", "SP1A.210812.016", "120.0.6099.144"),
-        android("Galaxy A55", "SM-A556B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy A54", "SM-A546B", "samsung", "14", "UP1A.231005.007", "122.0.6261.119"),
-        android("Galaxy A53", "SM-A536B", "samsung", "13", "TP1A.220624.014", "120.0.6099.144"),
-        android("Galaxy A35", "SM-A356B", "samsung", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("Galaxy A34", "SM-A346B", "samsung", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Galaxy A25", "SM-A256B", "samsung", "13", "TP1A.220624.014", "120.0.6099.144"),
-        android("Galaxy A15", "SM-A155F", "samsung", "14", "UP1A.231005.007", "122.0.6261.119"),
-        android("Galaxy Z Fold5", "SM-F946B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy Z Flip5", "SM-F946B", "samsung", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Galaxy Tab S9", "SM-X710", "samsung", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("Galaxy Tab A9+", "SM-X210", "samsung", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("OnePlus 12", "CPH2581", "OnePlus", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("OnePlus 12R", "CPH2585", "OnePlus", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("OnePlus 11", "CPH2451", "OnePlus", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("OnePlus Nord 3", "CPH2491", "OnePlus", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("OnePlus Nord CE3", "CPH2565", "OnePlus", "13", "TP1A.220624.014", "120.0.6099.144"),
-        android("Xiaomi 14 Pro", "23161PT47C", "Xiaomi", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Xiaomi 14", "23127PN0CG", "Xiaomi", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Xiaomi 13", "2211133C", "Xiaomi", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("Redmi Note 13 Pro", "231013P11C", "Xiaomi", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Redmi Note 12", "22111317C", "Xiaomi", "12", "SP1A.210812.016", "120.0.6099.144"),
-        android("POCO X5 Pro", "2211167PC", "Xiaomi", "12", "SP1A.210812.016", "120.0.6099.144"),
-        android("Realme 12 Pro+", "RMX3840", "realme", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("Realme 11 5G", "RMX3780", "realme", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Realme Narzo 60", "RMX3771", "realme", "13", "TP1A.220624.014", "120.0.6099.144"),
-        android("OPPO Reno11 Pro", "CPH2521", "OPPO", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("OPPO Find X6", "CPH2573", "OPPO", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("OPPO A78", "CPH2569", "OPPO", "13", "TP1A.220624.014", "120.0.6099.144"),
-        android("vivo X100 Pro", "V2312A", "vivo", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("vivo V30", "V2318", "vivo", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("vivo Y28", "V2217", "vivo", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Moto Edge 2024", "PB3B0000", "motorola", "14", "UQ1A.240205.004", "124.0.6367.113"),
-        android("Moto G Play 2024", "PB3B0002", "motorola", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Moto Razr 40 Ultra", "PB3B0004", "motorola", "13", "TP1A.220624.014", "122.0.6261.119"),
-        android("Huawei P60 Pro", "LNA-AL00", "HUAWEI", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Huawei Mate 60 Pro", "ALN-AL00", "HUAWEI", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Honor Magic6 Pro", "BLP-AN00", "HONOR", "14", "UP1A.231005.007", "123.0.6312.118"),
-        android("Honor X7b", "CLK-AN00", "HONOR", "13", "TP1A.220624.014", "121.0.6167.143"),
-        android("Nothing Phone (2a)", "A142", "Nothing", "14", "UP1A.231005.007", "124.0.6367.113"),
-        android("Sony Xperia 1 VI", "XQ-EC44", "Sony", "14", "UQ1A.240205.004", "124.0.6367.113")
+        android("Pixel 10 Pro", "Pixel 10 Pro", "Google", "15", "BP2A.250605.015", "159.0.8154.112"),
+        android("Pixel 10", "Pixel 10", "Google", "15", "BP2A.250605.015", "159.0.8154.112"),
+        android("Pixel 9 Pro Fold", "Pixel 9 Pro Fold", "Google", "14", "AD1A.240805.005", "159.0.8154.112"),
+        android("Pixel 9 Pro", "Pixel 9 Pro", "Google", "14", "AD1A.240805.005", "159.0.8154.112"),
+        android("Pixel 9", "Pixel 9", "Google", "14", "AD1A.240805.005", "159.0.8154.112"),
+        android("Pixel 8 Pro", "Pixel 8 Pro", "Google", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Pixel 8", "Pixel 8", "Google", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Pixel 8a", "Pixel 8a", "Google", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Pixel 7 Pro", "Pixel 7 Pro", "Google", "14", "TQ3A.240205.002", "159.0.8154.112"),
+        android("Pixel 7", "Pixel 7", "Google", "13", "TQ2A.230505.002", "159.0.8154.112"),
+        android("Pixel 7a", "Pixel 7a", "Google", "13", "TQ2A.230505.002", "159.0.8154.112"),
+        android("Pixel 6 Pro", "Pixel 6 Pro", "Google", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Pixel 6a", "Pixel 6a", "Google", "13", "TQ2A.230505.002", "159.0.8154.112"),
+        android("Pixel Tablet", "Pixel Tablet", "Google", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Galaxy S24 Ultra", "SM-S928B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy S24+", "SM-S926B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy S24", "SM-S921B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy S23 Ultra", "SM-S918B", "samsung", "14", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy S23+", "SM-S916B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy S23", "SM-S911B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy S22 Ultra", "SM-S908B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy S22", "SM-S901B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy S21 FE", "SM-G990B", "samsung", "12", "SP1A.210812.016", "159.0.8154.112"),
+        android("Galaxy A55", "SM-A556B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy A54", "SM-A546B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy A53", "SM-A536B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy A35", "SM-A356B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy A34", "SM-A346B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy A25", "SM-A256B", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Galaxy A15", "SM-A155F", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy Z Fold5", "SM-F946B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy Z Flip5", "SM-F946B", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy Tab S9", "SM-X710", "samsung", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Galaxy Tab A9+", "SM-X210", "samsung", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("OnePlus 12", "CPH2581", "OnePlus", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("OnePlus 12R", "CPH2585", "OnePlus", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("OnePlus 11", "CPH2451", "OnePlus", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("OnePlus Nord 3", "CPH2491", "OnePlus", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("OnePlus Nord CE3", "CPH2565", "OnePlus", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Xiaomi 14 Pro", "23161PT47C", "Xiaomi", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Xiaomi 14", "23127PN0CG", "Xiaomi", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Xiaomi 13", "2211133C", "Xiaomi", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Redmi Note 13 Pro", "231013P11C", "Xiaomi", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Redmi Note 12", "22111317C", "Xiaomi", "12", "SP1A.210812.016", "159.0.8154.112"),
+        android("POCO X5 Pro", "2211167PC", "Xiaomi", "12", "SP1A.210812.016", "159.0.8154.112"),
+        android("Realme 12 Pro+", "RMX3840", "realme", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Realme 11 5G", "RMX3780", "realme", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Realme Narzo 60", "RMX3771", "realme", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("OPPO Reno11 Pro", "CPH2521", "OPPO", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("OPPO Find X6", "CPH2573", "OPPO", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("OPPO A78", "CPH2569", "OPPO", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("vivo X100 Pro", "V2312A", "vivo", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("vivo V30", "V2318", "vivo", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("vivo Y28", "V2217", "vivo", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Moto Edge 2024", "PB3B0000", "motorola", "14", "UQ1A.240205.004", "159.0.8154.112"),
+        android("Moto G Play 2024", "PB3B0002", "motorola", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Moto Razr 40 Ultra", "PB3B0004", "motorola", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Huawei P60 Pro", "LNA-AL00", "HUAWEI", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Huawei Mate 60 Pro", "ALN-AL00", "HUAWEI", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Honor Magic6 Pro", "BLP-AN00", "HONOR", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Honor X7b", "CLK-AN00", "HONOR", "13", "TP1A.220624.014", "159.0.8154.112"),
+        android("Nothing Phone (2a)", "A142", "Nothing", "14", "UP1A.231005.007", "159.0.8154.112"),
+        android("Sony Xperia 1 VI", "XQ-EC44", "Sony", "14", "UQ1A.240205.004", "159.0.8154.112")
     )
 
     private val IPHONE_DEVICES = listOf(

@@ -79,6 +79,9 @@ class AutomationCoordinator(
     private var activeVerifiedProxy: ProxyConfiguration? = null
 
     private var activeProfile: AutomationProfile? = null
+    @Volatile
+    private var lastBlockRotationAt: Long = 0L
+    @Volatile
     private var activeProfilesList: List<AutomationProfile> = emptyList()
     private var startTimeMillis: Long = 0
     private var totalActionsExecuted = 0
@@ -111,6 +114,28 @@ class AutomationCoordinator(
                 description.contains("ERR_PROXY", ignoreCase = true) ||
                 description.contains("ERR_TUNNEL", ignoreCase = true) ||
                 description.contains("timed out", ignoreCase = true)
+
+            // Rotate IP on Block: site answered 403/429/503 on the main frame.
+            val isBlockResponse = errorCode == 403 || errorCode == 429 || errorCode == 503
+            val rotateOnBlock = com.autopilot.android.feature.proxy.AutomationProxyPreferences
+                .getRotateOnBlock(context, activeProfile?.id)
+            val nowMs = System.currentTimeMillis()
+            if (activeProxy != null && isBlockResponse && rotateOnBlock &&
+                _engineState.value.status == ProfileStatus.RUNNING &&
+                nowMs - lastBlockRotationAt > 60_000L
+            ) {
+                lastBlockRotationAt = nowMs
+                scope.launch {
+                    val rotated = rotateToNextHealthyProxy()
+                    if (rotated) {
+                        withContext(Dispatchers.Main) {
+                            for (i in 0 until _engineState.value.totalTabs) {
+                                webViewManager.reloadTab(i, activeProfile?.let(::randomWebViewUserAgent))
+                            }
+                        }
+                    }
+                }
+            }
 
             if (activeProxy != null && isProxyRelatedError && _engineState.value.status == ProfileStatus.RUNNING) {
                 scope.launch {
@@ -666,28 +691,47 @@ class AutomationCoordinator(
             com.autopilot.android.feature.proxy.ProxyTier.TOP_TIER
         )
 
-        var candidatePool = if (selectionMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.TOP_TIER_ONLY) {
-            allProxies.filter { proxy ->
-                val code = CountryCodeValidator.normalize(proxy.region)
-                code != null && topTierCodes.contains(code)
-            }
-        } else {
-            allProxies
+        val selectedCountry = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getCountry(
+            context,
+            activeProfile?.id
+        )
+        var candidatePool = when (selectionMode) {
+            com.autopilot.android.feature.proxy.FreeProxySelectionMode.TOP_TIER_ONLY ->
+                allProxies.filter { proxy ->
+                    val code = CountryCodeValidator.normalize(proxy.region)
+                    code != null && topTierCodes.contains(code)
+                }
+            com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY ->
+                allProxies.filter { proxy ->
+                    CountryCodeValidator.normalize(proxy.region) == selectedCountry
+                }
+            else -> allProxies
         }
 
-        if (candidatePool.isEmpty() && selectionMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.TOP_TIER_ONLY) {
+        if (candidatePool.isEmpty() && selectionMode != com.autopilot.android.feature.proxy.FreeProxySelectionMode.RANDOM) {
             try {
+                val genCountries = if (selectionMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY) {
+                    setOf(selectedCountry)
+                } else {
+                    topTierCodes
+                }
                 val genRes = com.autopilot.android.feature.proxy.AutomaticProxyGenerator().generate(
                     request = com.autopilot.android.feature.proxy.ProxyGenerationRequest(
-                        countries = topTierCodes,
-                        tier = com.autopilot.android.feature.proxy.ProxyTier.TOP_TIER,
+                        countries = genCountries,
+                        tier = com.autopilot.android.feature.proxy.AutomaticProxyGenerator.tierForCountry(genCountries.firstOrNull()),
                         quantity = 60
                     ),
                     existingProxies = allProxies
                 )
                 if (genRes.success && genRes.generatedProxies.isNotEmpty()) {
                     repo.saveProxies(genRes.generatedProxies)
-                    candidatePool = genRes.generatedProxies
+                    candidatePool = if (selectionMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY) {
+                        genRes.generatedProxies.filter {
+                            CountryCodeValidator.normalize(it.region) == selectedCountry
+                        }
+                    } else {
+                        genRes.generatedProxies
+                    }
                 }
             } catch (_: Exception) {}
         }
@@ -787,13 +831,21 @@ class AutomationCoordinator(
         val topTierCodes = com.autopilot.android.feature.proxy.AutomaticProxyGenerator.countryCodesForTier(
             com.autopilot.android.feature.proxy.ProxyTier.TOP_TIER
         )
-        val modeFiltered = if (selectionMode == com.autopilot.android.feature.proxy.FreeProxySelectionMode.TOP_TIER_ONLY) {
-            allProxies.filter { proxy ->
-                val code = CountryCodeValidator.normalize(proxy.region)
-                code != null && topTierCodes.contains(code)
-            }.ifEmpty { allProxies }
-        } else {
-            allProxies
+        val selectedCountry = com.autopilot.android.feature.proxy.AutomationProxyPreferences.getCountry(
+            context,
+            activeProfile?.id
+        )
+        val modeFiltered = when (selectionMode) {
+            com.autopilot.android.feature.proxy.FreeProxySelectionMode.TOP_TIER_ONLY ->
+                allProxies.filter { proxy ->
+                    val code = CountryCodeValidator.normalize(proxy.region)
+                    code != null && topTierCodes.contains(code)
+                }.ifEmpty { allProxies }
+            com.autopilot.android.feature.proxy.FreeProxySelectionMode.SELECT_COUNTRY ->
+                allProxies.filter { proxy ->
+                    CountryCodeValidator.normalize(proxy.region) == selectedCountry
+                }
+            else -> allProxies
         }
 
         val currentActive = activeVerifiedProxy ?: proxyExecutionCoordinator?.activeProxy?.value

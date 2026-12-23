@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Traffic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -87,8 +86,6 @@ class MainActivity : ComponentActivity() {
         val backupManager = app.backupManager
         val restoreCoordinator = app.restoreCoordinator
         val recoveryManager = app.recoveryManager
-        val trafficRepository = app.trafficRepository
-        val trafficController = app.trafficController
         val updateManager = app.updateManager
 
         setContent {
@@ -131,7 +128,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     // --- 1. Root Screen with Horizontal Pager & Floating Rounded Menu ---
                     composable("root") {
-                        val pagerState = rememberPagerState(initialPage = 0) { 5 }
+                        val pagerState = rememberPagerState(initialPage = 0) { 4 }
                         val coroutineScope = rememberCoroutineScope()
 
                         Box(modifier = Modifier.fillMaxSize()) {
@@ -161,7 +158,7 @@ class MainActivity : ComponentActivity() {
                                                 coroutineScope.launch { pagerState.animateScrollToPage(1) }
                                             },
                                             onNavigateToProfileTab = {
-                                                coroutineScope.launch { pagerState.animateScrollToPage(4) }
+                                                coroutineScope.launch { pagerState.animateScrollToPage(3) }
                                             },
                                             onNavigateToMonitor = {
                                                 navController.navigate("monitor")
@@ -190,11 +187,7 @@ class MainActivity : ComponentActivity() {
                                                 navController.navigate("proxies")
                                             }
                                         )
-                                        3 -> TrafficScreen(
-                                            repository = trafficRepository,
-                                            controller = trafficController
-                                        )
-                                        4 -> ProfileScreen(
+                                        3 -> ProfileScreen(
                                             onNavigateToHistory = {
                                                 navController.navigate("history")
                                             },
@@ -488,8 +481,7 @@ fun FloatingNavigationDock(
         NavTabItem("Home", Icons.Filled.Home, 0),
         NavTabItem("Auto", Icons.Filled.PlayCircle, 1),
         NavTabItem("VPN", Icons.Filled.Public, 2),
-        NavTabItem("Traffic", Icons.Filled.Traffic, 3),
-        NavTabItem("Profile", Icons.Filled.AccountCircle, 4)
+        NavTabItem("Profile", Icons.Filled.AccountCircle, 3)
     )
 
     Card(

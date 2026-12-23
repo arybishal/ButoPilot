@@ -61,7 +61,7 @@ class GeonodeProxySourceAdapter(
         const val SOURCE_ID = "geonode"
         const val SOURCE_NAME = "GeoNode Free Proxy List"
         const val DEFAULT_URL = "https://proxylist.geonode.com/api/proxy-list?protocols=http&speed=fast&page=1&limit=500&sort_by=responseTime&sort_type=asc"
-        const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
     }
 
     suspend fun fetchProxies(
